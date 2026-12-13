@@ -28,7 +28,7 @@ public sealed class InstantlyVerificationUtil : IInstantlyVerificationUtil
 
     public async ValueTask<EmailVerification?> Verify(string email, string webhookUri, CancellationToken cancellationToken = default)
     {
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Verifying email ({email}) with Instantly...", email);
 
         InstantlyOpenApiClient client = await _instantlyOpenApiClientUtil.Get(cancellationToken).NoSync();
@@ -47,7 +47,7 @@ public sealed class InstantlyVerificationUtil : IInstantlyVerificationUtil
 
     public async ValueTask<EmailVerification?> GetResult(string email, CancellationToken cancellationToken = default)
     {
-        if (_log)
+        if (_log && _logger.IsEnabled(LogLevel.Debug))
             _logger.LogDebug("Getting status of email verification result ({email}) from Instantly...", email);
 
         InstantlyOpenApiClient client = await _instantlyOpenApiClientUtil.Get(cancellationToken).NoSync();
@@ -78,13 +78,15 @@ public sealed class InstantlyVerificationUtil : IInstantlyVerificationUtil
         switch (response.VerificationStatus)
         {
             case EmailVerificationVerificationStatus.Verified:
-                _logger.LogDebug("Instantly verified email ({email})", email);
+                if (_logger.IsEnabled(LogLevel.Debug))
+                    _logger.LogDebug("Instantly verified email ({email})", email);
                 break;
             case EmailVerificationVerificationStatus.Invalid:
                 _logger.LogWarning("Instantly marked email as invalid ({email})", email);
                 break;
             default:
-                _logger.LogDebug("Instantly email verification is pending ({email})", email);
+                if (_logger.IsEnabled(LogLevel.Debug))
+                    _logger.LogDebug("Instantly email verification is pending ({email})", email);
                 break;
         }
     }
