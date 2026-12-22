@@ -45,8 +45,7 @@ public sealed class InstantlyVerificationUtil : IInstantlyVerificationUtil
     {
         _instantlyOpenApiClientUtil = instantlyOpenApiClientUtil;
         _logger = logger;
-        string? value = config["Instantly:LogEnabled"];
-        _log = bool.TryParse(value, out bool enabled) ? enabled : config.GetValue<bool>("Instantly:LogEnabled");
+        _log = config.GetValue<bool>("Instantly:LogEnabled");
     }
 
     public async ValueTask<EmailVerification?> Verify(string email, string webhookUri, CancellationToken cancellationToken = default)
